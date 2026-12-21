@@ -1,189 +1,82 @@
 
-const products = {
-    laptop: {
-        id: "laptop",
-        name: "Laptop Pro 14",
-        price: 16990000,
-        image: "assets/images/item-01.jpg"
-    },
-
-    phone: {
-        id: "phone",
-        name: "Smartphone Pro",
-        price: 21990000,
-        image: "assets/images/item-02.jpg"
-    },
-
-    headphones: {
-        id: "headphones",
-        name: "Tai nghe Wireless",
-        price: 2990000,
-        image: "assets/images/item-03.jpg"
-    }
-};
-
 let cart = [];
 
-function formatMoney(number) {
-    return number.toLocaleString("vi-VN") + " đ";
-}
+function addCart(name, price) {
+    let found = false;
 
-function addToCart(id) {
-    const product = products[id];
-
-    if (!product) return;
-
-    const existingProduct = cart.find(item => item.id === id);
-
-    if (existingProduct) {
-        existingProduct.quantity++;
-    } else {
-        cart.push({
-            ...product,
-            quantity: 1
-        });
+    for (let i = 0; i < cart.length; i++) {
+        if (cart[i].name == name) {
+            cart[i].quantity++;
+            found = true;
+            break;
+        }
     }
 
-    renderCart();
-    alert("Đã thêm sản phẩm vào giỏ hàng!");
+    if (found == false) {
+        cart.push({name: name, price: price, quantity: 1});
+    }
+
+    showCart();
 }
 
-function renderCart() {
-    const cartItems = document.getElementById("cartItems");
-    const cartCount = document.getElementById("cartCount");
-    const cartTotal = document.getElementById("cartTotal");
-
-    let total = 0;
+function showCart() {
+    let html = "";
+    let sum = 0;
     let count = 0;
 
-    if (cart.length === 0) {
-        cartItems.innerHTML = `
-            <tr>
-                <td colspan="5" class="empty-cart">
-                    Giỏ hàng đang trống
-                </td>
-            </tr>
-        `;
-    } else {
-        cartItems.innerHTML = cart.map(item => {
-            const subtotal = item.price * item.quantity;
+    for (let i = 0; i < cart.length; i++) {
+        let money = cart[i].price * cart[i].quantity;
+        sum += money;
+        count += cart[i].quantity;
 
-            total += subtotal;
-            count += item.quantity;
-
-            return `
-                <tr>
-                    <td>
-                        <div class="cart-product">
-                            <img src="${item.image}" width="35" alt="">
-                            <span>${item.name}</span>
-                        </div>
-                    </td>
-
-                    <td>${formatMoney(item.price)}</td>
-
-                    <td>
-                        <div class="quantity-control">
-                            <button onclick="changeQuantity('${item.id}', -1)">-</button>
-                            <span>${item.quantity}</span>
-                            <button onclick="changeQuantity('${item.id}', 1)">+</button>
-                        </div>
-                    </td>
-
-                    <td class="line-total">
-                        ${formatMoney(subtotal)}
-                    </td>
-
-                    <td>
-                        <button
-                            class="remove-button"
-                            onclick="removeFromCart('${item.id}')">
-                            Xóa
-                        </button>
-                    </td>
-                </tr>
-            `;
-        }).join("");
+        html += "<tr>";
+        html += "<td>" + cart[i].name + "</td>";
+        html += "<td><button onclick='changeQty(" + i + ",-1)'>-</button> " + cart[i].quantity + " <button onclick='changeQty(" + i + ",1)'>+</button></td>";
+        html += "<td>" + money.toLocaleString("vi-VN") + " đ</td>";
+        html += "<td><button onclick='removeCart(" + i + ")'>Xóa</button></td>";
+        html += "</tr>";
     }
 
-    if (cart.length === 0) {
-        count = 0;
-        total = 0;
+    if (cart.length == 0) {
+        html = "<tr><td colspan='4'>Giỏ hàng trống</td></tr>";
     }
 
-    cartCount.textContent = count;
-    cartTotal.textContent = formatMoney(total);
+    document.querySelector("#cart-list").innerHTML = html;
+    document.querySelector("#total").innerHTML = sum.toLocaleString("vi-VN") + " đ";
+    document.querySelector("#cart-count").innerHTML = count;
 }
 
-function changeQuantity(id, amount) {
-    const product = cart.find(item => item.id === id);
+function changeQty(index, number) {
+    cart[index].quantity += number;
 
-    if (!product) return;
-
-    product.quantity += amount;
-
-    if (product.quantity <= 0) {
-        cart = cart.filter(item => item.id !== id);
+    if (cart[index].quantity <= 0) {
+        cart.splice(index, 1);
     }
 
-    renderCart();
+    showCart();
 }
 
-function removeFromCart(id) {
-    cart = cart.filter(item => item.id !== id);
-
-    renderCart();
+function removeCart(index) {
+    cart.splice(index, 1);
+    showCart();
 }
 
 function clearCart() {
-    if (cart.length === 0) {
-        alert("Giỏ hàng đang trống!");
-        return;
-    }
-
-    const confirmDelete = confirm("Bạn có chắc chắn muốn xóa toàn bộ giỏ hàng?");
-
-    if (confirmDelete) {
-        cart = [];
-        renderCart();
-    }
+    cart = [];
+    showCart();
 }
 
-document.getElementById("checkoutForm").addEventListener("submit", function(event) {
+document.querySelector("#order-form").addEventListener("submit", function(event) {
     event.preventDefault();
 
-    if (cart.length === 0) {
-        alert("Vui lòng thêm sản phẩm vào giỏ hàng!");
-        return;
+    if (cart.length == 0) {
+        alert("Giỏ hàng đang trống");
+    } else {
+        alert("Đặt hàng thành công");
+        cart = [];
+        showCart();
+        document.querySelector("#order-form").reset();
     }
-
-    const name = document.getElementById("customerName").value.trim();
-    const email = document.getElementById("customerEmail").value.trim();
-    const phone = document.getElementById("customerPhone").value.trim();
-
-    if (!name || !email || !phone) {
-        alert("Vui lòng nhập đầy đủ thông tin!");
-        return;
-    }
-
-    const total = cart.reduce((sum, item) => {
-        return sum + item.price * item.quantity;
-    }, 0);
-
-    alert(
-        "ĐẶT HÀNG THÀNH CÔNG!\n\n" +
-        "Khách hàng: " + name + "\n" +
-        "Email: " + email + "\n" +
-        "Số điện thoại: " + phone + "\n" +
-        "Tổng tiền: " + formatMoney(total)
-    );
-
-    cart = [];
-
-    renderCart();
-
-    this.reset();
 });
 
-renderCart();
-
+showCart();
