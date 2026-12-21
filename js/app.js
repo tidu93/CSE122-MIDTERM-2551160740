@@ -78,5 +78,4 @@ document.querySelector("#order-form").addEventListener("submit", function(event)
         document.querySelector("#order-form").reset();
     }
 });
-
 showCart();
