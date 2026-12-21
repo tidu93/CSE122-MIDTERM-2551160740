@@ -60,13 +60,11 @@ header a:hover {
     text-align: center;
     margin-bottom: 20px;
 }
-
 .card {
     height: 100%;
     margin-bottom: 20px;
     border: 1px solid #ddd;
 }
-
 .card img {
     height: 150px;
     object-fit: contain;
